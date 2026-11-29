@@ -1,7 +1,7 @@
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://mont-djurdjura-api.onrender.com/api";
+  "https://mont-djurdjura-production.up.railway.app/api";
 
 export const API_ORIGIN = API_URL
   .replace(/\/api\/?$/i, "")
@@ -103,6 +103,7 @@ export async function getSitemapProducts() {
     return [];
   }
 }
+
 export async function getPublicProduct(slug, locale = "fr") {
   try {
     const language = normalizeLocale(locale);
@@ -253,4 +254,3 @@ export async function logoutAdmin() {
     method: "POST",
   });
 }
-

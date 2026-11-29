@@ -1,28 +1,27 @@
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { API_ORIGIN } from "@/lib/api";
 import { notFound } from "next/navigation";
 import "./../globals.css";
 
 const locales = ["fr", "en", "ar"];
 
-const SITE_URL = "https://mont-djurdjura.vercel.app";
+const SITE_URL = "https://mont-djurdjura.up.railway.app";
 
 export function generateStaticParams() {
-  return locales.map((locale) => ({
-    locale,
-  }));
+  return locales.map((locale) => ({ locale }));
 }
 
 const descriptions = {
-  fr: "Découvrez Mont Djurdjura, une eau de source inspirée par la pureté de la nature et la richesse des montagnes du Djurdjura.",
-  en: "Discover Mont Djurdjura, a spring water brand inspired by the purity of nature and the beauty of the Djurdjura mountains.",
-  ar: "اكتشفوا مون جرجرة، مياه منبع مستوحاة من نقاء الطبيعة وجمال جبال جرجرة.",
+  fr: "Découvrez Mont Djurdjura, spécialiste des produits et solutions de qualité.",
+  en: "Discover Mont Djurdjura and its quality products and solutions.",
+  ar: "اكتشفوا مونت جرجرة، المتخصصة في المنتجات والحلول ذات الجودة.",
 };
 
 const titles = {
-  fr: "Mont Djurdjura | Eau de source",
-  en: "Mont Djurdjura | Spring Water",
-  ar: "مون جرجرة | مياه المنبع",
+  fr: "Mont Djurdjura",
+  en: "Mont Djurdjura",
+  ar: "مونت جرجرة",
 };
 
 const ogLocales = {
@@ -31,12 +30,46 @@ const ogLocales = {
   ar: "ar_DZ",
 };
 
+async function getPublicSeoSettings() {
+  try {
+    const response = await fetch(`${API_ORIGIN}/api/seo/settings`, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const result = await response.json();
+
+    return result?.success ? result.data : null;
+  } catch (error) {
+    console.error("Unable to load public SEO settings:", error);
+    return null;
+  }
+}
+
 export async function generateMetadata({ params }) {
   const { locale } = await params;
 
   if (!locales.includes(locale)) {
     return {};
   }
+
+  const seoSettings = await getPublicSeoSettings();
+
+  const googleVerification =
+    seoSettings?.google_site_verification?.trim() || undefined;
+
+  const bingVerification =
+    seoSettings?.bing_site_verification?.trim() || undefined;
+
+  const robotsIndex = seoSettings?.robots_index ?? true;
+  const robotsFollow = seoSettings?.robots_follow ?? true;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -73,12 +106,25 @@ export async function generateMetadata({ params }) {
       description: descriptions[locale],
     },
 
+    verification: {
+      ...(googleVerification
+        ? { google: googleVerification }
+        : {}),
+      ...(bingVerification
+        ? {
+            other: {
+              "msvalidate.01": bingVerification,
+            },
+          }
+        : {}),
+    },
+
     robots: {
-      index: true,
-      follow: true,
+      index: robotsIndex,
+      follow: robotsFollow,
       googleBot: {
-        index: true,
-        follow: true,
+        index: robotsIndex,
+        follow: robotsFollow,
       },
     },
   };
@@ -97,9 +143,7 @@ export default async function LocaleLayout({ children, params }) {
     <html lang={locale} dir={direction}>
       <body>
         <Header locale={locale} />
-
         <main>{children}</main>
-
         <Footer locale={locale} />
       </body>
     </html>

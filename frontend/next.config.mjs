@@ -1,7 +1,7 @@
 
 const API_ORIGIN = (
   process.env.NEXT_PUBLIC_API_URL ||
-  "https://mont-djurdjura-api.onrender.com/api"
+  "https://mont-djurdjura-production.up.railway.app/api"
 )
   .replace(/\/api\/?$/i, "")
   .replace(/\/+$/, "");
