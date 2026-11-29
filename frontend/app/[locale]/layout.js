@@ -71,6 +71,10 @@ export async function generateMetadata({ params }) {
   const robotsIndex = seoSettings?.robots_index ?? true;
   const robotsFollow = seoSettings?.robots_follow ?? true;
 
+  const ogImage =
+    seoSettings?.default_og_image?.trim() ||
+    `${SITE_URL}/logo-mont-djurdjura.gif`;
+
   return {
     metadataBase: new URL(SITE_URL),
 
@@ -98,12 +102,24 @@ export async function generateMetadata({ params }) {
       siteName: "Mont Djurdjura",
       locale: ogLocales[locale],
       type: "website",
+      images: [
+        {
+          url: ogImage,
+          alt: "Logo officiel Mont Djurdjura",
+        },
+      ],
     },
 
     twitter: {
       card: "summary_large_image",
       title: titles[locale],
       description: descriptions[locale],
+      images: [
+        {
+          url: ogImage,
+          alt: "Logo officiel Mont Djurdjura",
+        },
+      ],
     },
 
     verification: {
